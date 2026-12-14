@@ -283,11 +283,12 @@ Se realizaron cuatro experimentos para medir el consumo de tokens, evaluar la re
 
 Se midió la cantidad de tokens que representaría enviar cada fuente completa al modelo, en lugar de recuperar únicamente la información relevante.
 
-Fuente                                          Tokens
-Normativa completa (2 documentos)               1.269
-Contexto RAG de normativa (k=3)                 208
-Las 120 fichas de restaurantes completas        12.625
-Grafo .graphml completo (aprox. 5,1 MB)         1.277.971
+| Fuente | Tokens |
+|---|---:|
+| Normativa completa (2 documentos) | 1.269 |
+| Contexto RAG de normativa (`k=3`) | 208 |
+| Las 120 fichas de restaurantes completas | 12.625 |
+| Grafo `.graphml` completo (aprox. 5,1 MB) | 1.277.971 |
 
 Análisis: los resultados demuestran la importancia de utilizar RAG para recuperar fragmentos relevantes de la normativa, reduciendo el contexto de 1.269 a 208 tokens. También justifican que el cálculo de rutas se realice mediante algoritmos sobre el grafo y no enviando toda su información al LLM, ya que este representa aproximadamente 1,28 millones de tokens.
 
@@ -296,18 +297,20 @@ Análisis: los resultados demuestran la importancia de utilizar RAG para recuper
 Se evaluó si la información correcta aparecía entre los primeros resultados recuperados para cada consulta.
 
 Agente de Normativa
-k                    Aciertos                Consultas correctas
-1                    8/8                     100 %
-2                    8/8                     100 %
-3                    8/8                     100 %
-5                    8/8                     100 %
+| k | Aciertos | Consultas correctas |
+|---:|---:|---:|
+| 1 | 8/8 | 100 % |
+| 2 | 8/8 | 100 % |
+| 3 | 8/8 | 100 % |
+| 5 | 8/8 | 100 % |
 
 Agente de Lugares (solo búsqueda semántica)
-k                    Aciertos                Consultas correctas
-1                    5/5                     100 %
-2                    5/5                     100 %
-4                    5/5                     100 %
-6                    5/5                     100 %
+| k | Aciertos | Consultas correctas |
+|---:|---:|---:|
+| 1 | 5/5 | 100 % |
+| 2 | 5/5 | 100 % |
+| 4 | 5/5 | 100 % |
+| 6 | 5/5 | 100 % |
 
 Análisis: en el conjunto de consultas evaluadas, ambos agentes consiguieron recuperar la información correcta incluso con valores pequeños de k. Esto demuestra que no siempre es necesario recuperar una gran cantidad de fragmentos. Sin embargo, los resultados corresponden únicamente a las consultas de prueba y no garantizan el mismo rendimiento para todas las búsquedas posibles.
 
@@ -321,10 +324,11 @@ Consulta: Mc Donald's
 
 Resultado: ambiguo.
 
-Similitud            Restaurante                   Dirección
-0.733                Mc Donald´S                   Av. Naciones Unidas s/n, Av. de las Américas
-0.720                Mc Donald'S                   Av. Patria E8-3 6 de Diciembre
-0.717                Mc Donalds                    Av. Amazonas N6114, Av. República
+| Similitud | Restaurante | Dirección |
+|---:|---|---|
+| 0.733 | Mc Donald´S | Av. Naciones Unidas s/n, Av. de las Américas |
+| 0.720 | Mc Donald'S | Av. Patria E8-33, Av. 6 de Diciembre |
+| 0.717 | Mc Donalds | Av. Amazonas N6114, Av. República |
 
 Los tres resultados tienen nombres y puntuaciones muy similares. Por ello, la búsqueda semántica no puede determinar por sí sola cuál es el establecimiento solicitado.
 
@@ -358,10 +362,11 @@ Conclusión: la búsqueda semántica permite reconocer nombres con errores de es
 
 Se midió el consumo de tokens durante la ejecución del escenario completo mediante el orquestador.
 
-Concepto                   Tokens
-Entrada                    11.187
-Salida                     933
-Total                      12.120
+| Concepto | Tokens |
+|---|---:|
+| Entrada | 11.187 |
+| Salida | 933 |
+| Total | 12.120 |
 
 El consumo registrado no incluye los tokens internos de las operaciones RAG ni el procesamiento multimodal de visión.
 
