@@ -10,6 +10,8 @@ INTEGRANTES:
 
 EMPRESA ASIGNADA - RapiAndes S.A
 
+LINK DEL VIDEO: https://drive.google.com/file/d/1eNbtgqeQci-QKUje9cak9t-tps0hEFgF/view?usp=sharing
+
 # 🛵 Asistente de Reparto de RapiAndes S.A.
 
 Proyecto final del Semillero: un asistente conversacional para repartidores de **RapiAndes S.A.** (plataforma ficticia de reparto de comida en el centro-norte de Quito), construido con **LangChain 1.x** y **Google Gemini**. Está compuesto por **cinco agentes especializados** coordinados por un **orquestador**.
