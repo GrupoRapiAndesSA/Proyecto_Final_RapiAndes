@@ -277,14 +277,111 @@ R5 → E5 → R2 → R1 → E1 → R4 → R3 → E2 → E3 → E4
 
 ### Experimentos de ingeniería (sección 21 del notebook)
 
-| Experimento | Qué mide | Dónde |
-|---|---|---|
-| 21.1 Tokens por fuente | Cuánto costaría enviar normativa, fichas o grafo completos al LLM → justifica RAG y calcular rutas con código | Sección 21.1 |
-| 21.2 `top_k` (hit@k) | En cuántas consultas aparece la sección/lugar correcto entre los k primeros | Sección 21.2 |
-| 21.3 Fallo de la búsqueda semántica | Nombres casi idénticos (*Mc Donald's*) y errores de escritura con solo embeddings | Sección 21.3 |
-| 21.4 Costo por conversación | Tokens de entrada/salida del escenario completo × precio del modelo | Sección 21.4 |
+Se realizaron cuatro experimentos para medir el consumo de tokens, evaluar la recuperación de información, identificar limitaciones de la búsqueda semántica y estimar el costo de una conversación completa.
 
-> 📝 Ejecuta la sección 21 y **pega aquí tus números** (tabla de tokens, hit@k elegido para `TOP_K_*` y costo en USD). Para el costo completa `PRECIO_ENTRADA_USD_POR_MILLON` y `PRECIO_SALIDA_USD_POR_MILLON` con los precios vigentes de la API de Gemini.
+**21.1. Consumo de tokens por fuente**
+
+Se midió la cantidad de tokens que representaría enviar cada fuente completa al modelo, en lugar de recuperar únicamente la información relevante.
+
+Fuente                                          Tokens
+Normativa completa (2 documentos)               1.269
+Contexto RAG de normativa (k=3)                 208
+Las 120 fichas de restaurantes completas        12.625
+Grafo .graphml completo (aprox. 5,1 MB)         1.277.971
+
+Análisis: los resultados demuestran la importancia de utilizar RAG para recuperar fragmentos relevantes de la normativa, reduciendo el contexto de 1.269 a 208 tokens. También justifican que el cálculo de rutas se realice mediante algoritmos sobre el grafo y no enviando toda su información al LLM, ya que este representa aproximadamente 1,28 millones de tokens.
+
+**21.2. Evaluación de top_k mediante hit@k**
+
+Se evaluó si la información correcta aparecía entre los primeros resultados recuperados para cada consulta.
+
+Agente de Normativa
+k                    Aciertos                Consultas correctas
+1                    8/8                     100 %
+2                    8/8                     100 %
+3                    8/8                     100 %
+5                    8/8                     100 %
+
+Agente de Lugares (solo búsqueda semántica)
+k                    Aciertos                Consultas correctas
+1                    5/5                     100 %
+2                    5/5                     100 %
+4                    5/5                     100 %
+6                    5/5                     100 %
+
+Análisis: en el conjunto de consultas evaluadas, ambos agentes consiguieron recuperar la información correcta incluso con valores pequeños de k. Esto demuestra que no siempre es necesario recuperar una gran cantidad de fragmentos. Sin embargo, los resultados corresponden únicamente a las consultas de prueba y no garantizan el mismo rendimiento para todas las búsquedas posibles.
+
+**21.3. Limitaciones de la búsqueda semántica**
+
+Se realizaron pruebas con nombres de restaurantes para identificar situaciones en las que la similitud semántica no es suficiente para determinar un establecimiento específico.
+
+**Caso 1: McDonald's**
+
+Consulta: Mc Donald's
+
+Resultado: ambiguo.
+
+Similitud            Restaurante                   Dirección
+0.733                Mc Donald´S                   Av. Naciones Unidas s/n, Av. de las Américas
+0.720                Mc Donald'S                   Av. Patria E8-3 6 de Diciembre
+0.717                Mc Donalds                    Av. Amazonas N6114, Av. República
+
+Los tres resultados tienen nombres y puntuaciones muy similares. Por ello, la búsqueda semántica no puede determinar por sí sola cuál es el establecimiento solicitado.
+
+**Caso 2: Crepes y Waffles**
+
+Consulta: Crepes y Wafles
+
+Resultado: correcto.
+
+Similitud: 0.761.
+
+Restaurante: Crepes & Waffles.
+
+Dirección: La Rábida N26-249, Av. Orellana.
+
+**Caso 3: Las Menestras de la Almagro**
+
+Consulta: las menestras de la Almagro
+
+Resultado: correcto.
+
+Similitud: 0.797.
+
+Restaurante: Las Menestras de la Almagro.
+
+Dirección: Av. Diego de Almagro N24-139, Mariscal Foch.
+
+Conclusión: la búsqueda semántica permite reconocer nombres con errores de escritura y variaciones en las consultas. Sin embargo, cuando existen varios establecimientos con nombres casi idénticos, puede generar ambigüedad. Por esta razón, el agente de Lugares incorpora normalización de nombres, búsqueda híbrida y desambiguación mediante preguntas al usuario.
+
+**21.4. Estimación del costo por conversación**
+
+Se midió el consumo de tokens durante la ejecución del escenario completo mediante el orquestador.
+
+Concepto                   Tokens
+Entrada                    11.187
+Salida                     933
+Total                      12.120
+
+El consumo registrado no incluye los tokens internos de las operaciones RAG ni el procesamiento multimodal de visión.
+
+Para estimar el costo de la ejecución se utiliza la siguiente fórmula:
+
+Costo = (tokens de entrada × precio de entrada / 1.000.000) + (tokens de salida × precio de salida / 1.000.000)
+
+Tomando como referencia las tarifas estándar de Gemini 3.1 Flash-Lite:
+
+Entrada: USD 0,25 por millón de tokens.
+
+Salida: USD 1,50 por millón de tokens.
+
+El costo estimado del consumo medido es:
+
+USD 0,00419625 por conversación, aproximadamente USD 0,0042.
+
+Este valor es una estimación del consumo registrado por el orquestador y no representa el costo total de todas las operaciones del sistema, ya que no incluye RAG ni visión.
+
+Conclusión general de los experimentos: las mediciones muestran que el uso de recuperación selectiva de información, la búsqueda híbrida y los algoritmos deterministas permiten reducir el contexto enviado al modelo, mejorar la identificación de restaurantes y evitar que el LLM realice cálculos de rutas que pueden resolverse mediante código. También permiten identificar los costos y limitaciones de la solución.
 
 ---
 
